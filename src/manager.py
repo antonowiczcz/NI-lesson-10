@@ -104,6 +104,11 @@ class Manager:
         Raises:
         ------
             ValueError: If ``month`` is provided and is outside the 1-12 range.
+
+        Example:
+        --------
+            >>> manager = Manager(parameters)
+            >>> manager.get_apartment_costs("A1", year=2023, month=5)
         """
         if month is not None and (month < 1 or month > 12):
             raise ValueError("Month must be between 1 and 12")
@@ -205,6 +210,11 @@ class Manager:
         Returns:
         -------
             float: Calculated tax amount rounded to the nearest integer.
+
+        Example:
+        --------
+            >>> manager = Manager(parameters)
+            >>> manager.calculate_tax(year=2023, month=5, tax_rate=0.085)
         """
         total_income = sum(
             transfer.amount_pln
@@ -238,6 +248,11 @@ class Manager:
         Returns:
         -------
             float: The annual balance.
+
+        Example:
+        --------
+            >>> manager = Manager(parameters)
+            >>> manager.get_annual_balance(year=2023)
         """
         total_income = sum(
             transfer.amount_pln
