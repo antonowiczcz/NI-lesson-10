@@ -22,6 +22,16 @@ class Manager:
     """
     Manager class responsible for loading data and providing methods
     to manage apartments, tenants, transfers, bills, and apartment events.
+
+    Attributes:
+    -----------
+        parameters (Parameters): Configuration parameters with data file paths and numeric limits.
+        apartments (dict[str, Apartment]): Mapping of apartment keys to Apartment instances.
+        tenants (dict[str, Tenant]): Mapping of tenant keys to Tenant instances.
+        transfers (list[Transfer]): List of financial transfers made by tenants.
+        bills (list[Bill]): List of bills associated with apartments.
+        tenants_blacklist (list[TenantBlacklistEntry]): List of blacklisted tenant entries.
+        apartment_events (list[ApartmentEvent]): List of recorded apartment events.
     """
 
     def __init__(self, parameters: Parameters):
@@ -79,7 +89,22 @@ class Manager:
     def get_apartment_costs(
         self, apartment_key: str, year: int = None, month: int = None
     ) -> float | None:
-        """Calculate the total costs for a given apartment, optionally filtered by year/month."""
+        """Calculate the total costs for a given apartment, optionally filtered by year/month.
+
+        Args:
+        ----
+            apartment_key (str): The unique identifier of the apartment.
+            year (int, optional): Settlement year filter. Defaults to None.
+            month (int, optional): Settlement month filter (1-12). Defaults to None.
+
+        Returns:
+        -------
+            float | None: Total cost in PLN, or None if ``apartment_key`` does not exist.
+
+        Raises:
+        ------
+            ValueError: If ``month`` is provided and is outside the 1-12 range.
+        """
         if month is not None and (month < 1 or month > 12):
             raise ValueError("Month must be between 1 and 12")
         if apartment_key not in self.apartments:
@@ -169,7 +194,18 @@ class Manager:
         return output
 
     def calculate_tax(self, year: int, month: int, tax_rate: float) -> float:
-        """Calculate the tax amount based on the total income from transfers."""
+        """Calculate the tax amount based on the total income from transfers.
+
+        Args:
+        ----
+            year (int): The settlement year.
+            month (int): The settlement month (1-12).
+            tax_rate (float): Tax rate as a decimal fraction (e.g., 0.085 for 8.5%).
+
+        Returns:
+        -------
+            float: Calculated tax amount rounded to the nearest integer.
+        """
         total_income = sum(
             transfer.amount_pln
             for transfer in self.transfers
@@ -193,7 +229,16 @@ class Manager:
         return total_deposits - total_due
 
     def get_annual_balance(self, year: int) -> float:
-        """Calculate the annual balance for a given year based on transfers and bills."""
+        """Calculate the annual balance for a given year based on transfers and bills.
+
+        Args:
+        ----
+            year (int): The year for which to calculate the balance.
+
+        Returns:
+        -------
+            float: The annual balance.
+        """
         total_income = sum(
             transfer.amount_pln
             for transfer in self.transfers
